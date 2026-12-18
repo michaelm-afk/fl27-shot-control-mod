@@ -1,0 +1,73 @@
+Shot Control Mod 1.0.0 - Installation
+For SP Football Life 2027 v1.2 only (version.ini = 27.1.2). Uses the Sider that comes with FL 2027.
+
+A) AUTOMATIC (recommended)
+
+1. Close the game and Sider.
+2. Unpack the whole ZIP. Best place: inside your FL 2027 folder (the folder with FL_2027.exe),
+   e.g.  <FL 2027 folder>\ShotControlMod-1.0.0\
+3. Double-click INSTALL.bat. It finds your FL 2027 folder like this:
+   - first it looks in its own folder and up to 4 folders above it (also works if Windows
+     "Extract All" created a doubled folder like ShotControlMod-1.0.0\ShotControlMod-1.0.0),
+   - otherwise it searches a few common places on your local hard disks (X:\, X:\Games, X:\Spiele,
+     X:\Program Files, X:\Program Files (x86), Steam library folders; max. 2 folder levels deep),
+   - it always shows what it found: confirm with Y, or pick a number if there are several (0 = type the path),
+   - if nothing is found, paste the path of your FL 2027 folder and press Enter.
+   - It stops if the game or Sider is running.
+   - It saves SiderAddons\sider.ini as sider.ini.shotcontrol-backup (an existing backup is never overwritten).
+   - It copies the mod files, adds  lua.module = "ShotControlMod.lua"  once to sider.ini
+     and makes sure  luajit.ext.enabled = 1  is set.
+   - Running it again changes nothing. No admin rights, no downloads, nothing outside your FL folder.
+4. Start FL 2027 and choose your Shot Type (Basic / Advanced / Manual) in the settings.
+
+Uninstall: double-click UNINSTALL.bat. It removes the sider.ini line and the mod files
+and keeps your sider.ini backup.
+
+B) MANUAL
+
+1. Close the game and Sider.
+
+2. Copy the folder "SiderAddons" from this ZIP into your FL 2027 folder
+   (the folder that contains FL_2027.exe) and allow Windows to merge the folders.
+   Afterwards these files must exist:
+
+     <FL 2027 folder>\SiderAddons\modules\ShotControlMod.lua
+     <FL 2027 folder>\SiderAddons\content\shot-control-mod\load-test.txt
+     <FL 2027 folder>\SiderAddons\content\shot-control-mod\profile-header.bin
+     <FL 2027 folder>\SiderAddons\content\shot-control-mod\profile-manifest.json
+     <FL 2027 folder>\SiderAddons\content\shot-control-mod\profile-table.bin
+     <FL 2027 folder>\SiderAddons\content\shot-control-mod\profile.json
+
+3. Open <FL 2027 folder>\SiderAddons\sider.ini with Notepad.
+   Find the block of lines starting with  lua.module =  and add this line
+   BELOW the last FL line  lua.module = "common\..." :
+
+     lua.module = "ShotControlMod.lua"
+
+   Also make sure sider.ini contains  luajit.ext.enabled = 1  (FL default). Save the file.
+
+4. Start FL 2027 as usual (with Sider). In the game settings choose your Shot Type:
+   Basic, Advanced or Manual.
+
+Manual uninstall: delete the line from sider.ini (or put ; in front of it), then delete
+SiderAddons\modules\ShotControlMod.lua and the folder SiderAddons\content\shot-control-mod.
+
+CHECK (both ways): open the Sider overlay in the game and switch to the page
+"Shot Control Mod". It should say:
+
+     Shot Control Mod 1.0.0 - active
+     Your shot setting: Manual (last shot)
+       Basic shooting:    ON - aims like Advanced, but shot height is reversed   [F6: on/off]
+     > Manual shooting:   ON - shot height follows your left stick (default profile)   [F7: on/off]
+       Advanced shooting: unchanged (original game)
+     [F8] turn Basic and Manual changes off (back to original)
+
+"Your shot setting" shows Basic, Advanced or Manual after your first shot
+(before that: unknown). The matching line is marked with ">".
+
+If it says NOT ACTIVE, the reason is shown on the same page (see README.md, Troubleshooting).
+
+What the three Shot Types do, keys and compatibility: see README.md.
+
+LICENSE: MIT License - free to use, modify and share; please credit michaelm-afk and link the original download.
+Full text in the file LICENSE. No Konami / PES / SP Football Life files are included.

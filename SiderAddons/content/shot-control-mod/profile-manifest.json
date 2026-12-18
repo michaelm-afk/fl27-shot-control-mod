@@ -1,0 +1,9 @@
+{
+  "schema": "shotmod-profile-files-v1",
+  "source_sha256": "ab53b84e6edd11ef9d2eecab0485114bfa135e0886b8b3da8df39ef6a341454f",
+  "files": {
+    "profile-table.bin": "66d8695376d9cd9def003eeeaecf8065612819204898df62953b7f3db9e5d38a",
+    "profile-header.bin": "32429363ebd8ae8ca8e9a9d8e793ce6f0303d009b97cec40ea6a14d295d6b748",
+    "profile.json": "ab53b84e6edd11ef9d2eecab0485114bfa135e0886b8b3da8df39ef6a341454f"
+  }
+}

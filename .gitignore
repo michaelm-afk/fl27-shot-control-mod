@@ -1,0 +1,15 @@
+# build output and large generated data (shipped only in the release ZIP)
+*.zip
+SiderAddons/content/shot-control-mod/profile-table.bin
+SiderAddons/content/shot-control-mod/status.txt
+# local / private
+*.log
+*.pending
+backups/
+__pycache__/
+*.pyc
+config.local.json
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
