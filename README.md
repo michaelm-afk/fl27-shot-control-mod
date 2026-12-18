@@ -5,6 +5,8 @@
 ![Version](https://img.shields.io/github/v/release/michaelm-afk/fl27-shot-control-mod)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**[▶ Try the aiming demo in your browser](https://michaelm-afk.github.io/fl27-shot-control-mod/)**: drag the stick and see where each Shot Type (Basic / Advanced / Manual) aims.
+
 **Download the ready-to-use ZIP from [Releases](../../releases); the repo alone is not installable (profile table is in the release ZIP).**
 
 Version 1.0.0 · for **SP Football Life 2027 v1.2 only** (`version.ini` = `27.1.2`, `FL_2027.exe` of that version) · Sider Lua module · free

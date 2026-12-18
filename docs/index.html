@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shot Control Mod – interactive aiming demo</title>
+<style>
+:root{color-scheme:dark;--bg:#12141a;--panel:#1b1e27;--panel2:#232734;--fg:#eceef3;--muted:#a3a9b8;--line:#3a3f4d;--accent:#8fc3ff;--accent2:#7fd6b4;--warn:#f3c77a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg)}
+main{max-width:1120px;margin:auto;padding:28px 20px 40px}
+h1{font-size:1.75rem;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:1.05rem;margin:0 0 6px}
+p{margin:6px 0 12px}
+.muted{color:var(--muted)}
+small{font-size:.86rem}
+.lead{max-width:760px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
+.tabs button{font:inherit;color:var(--fg);background:transparent;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);color:#0f1520;font-weight:600}
+.tabs button:focus-visible,.quick button:focus-visible,#stick:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,450px) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid #2c303c;border-radius:16px;padding:18px}
+svg{display:block;width:100%;height:auto}
+#stick{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stick:active{cursor:grabbing}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.quick button{font:inherit;font-size:.85rem;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.quick button:hover{background:#2d3242}
+.readline{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;margin-top:10px}
+.goals{display:grid;gap:14px}
+.goals.all{gap:10px}.goals.all .goalcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-areas:"h g" "s g" "v g";grid-template-rows:auto auto 1fr;column-gap:14px;align-items:start}.goals.all h3{grid-area:h}.goals.all .sub{grid-area:s}.goals.all svg{grid-area:g}.goals.all .vals{grid-area:v;flex-direction:column;gap:2px}
+.goalcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px}
+.goalcard h3{font-size:.98rem;margin:0}
+.goalcard .sub{color:var(--muted);font-size:.82rem;margin:0 0 6px}
+.goalcard .vals{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;font-size:.9rem;margin-top:6px}
+.goalcard[hidden]{display:none}
+.explain{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.explain ul{margin:6px 0 0;padding-left:18px}
+.explain li{margin:3px 0}
+.note{margin-top:18px;border-left:3px solid var(--warn);padding:10px 14px;background:#1f1d17;border-radius:0 10px 10px 0;color:#e9dfc6;font-size:.92rem}
+footer{margin-top:22px;color:var(--muted);font-size:.85rem}
+@media (max-width:860px){
+ .layout{grid-template-columns:1fr}
+ .stickwrap{max-width:460px;margin:auto}
+ .explain{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+ main{padding:18px 12px 30px}
+ h1{font-size:1.4rem}
+ .goals.all .goalcard{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);column-gap:10px;padding:10px}
+ .goals.all .sub,.goals.all .vals{font-size:.78rem}
+ .goals.all h3{font-size:.9rem}
+ #goalsCol{order:-1}
+ .card{padding:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Shot Control Mod – aiming demo</h1>
+<p class="lead muted">Drag the left stick (mouse or finger) and see where the shot is aimed in the goal. The aiming targets are calculated with the same values the mod uses for SP Football Life 2027 v1.2.</p>
+
+<nav class="tabs" aria-label="Shot Type">
+ <button data-mode="basic" aria-pressed="false">Basic</button>
+ <button data-mode="advanced" aria-pressed="false">Advanced</button>
+ <button data-mode="manual" aria-pressed="true">Manual</button>
+ <button data-mode="all" aria-pressed="false">Compare all 3</button>
+</nav>
+
+<div class="layout">
+ <section class="card">
+  <h2>Left stick</h2>
+  <p class="muted"><small>Drag the dot. Arrow keys work too (Home = centre).</small></p>
+  <div class="stickwrap">
+  <svg id="stick" viewBox="-70 0 540 400" tabindex="0" role="slider" aria-label="Left stick. Arrow keys move the stick, Home centres it." aria-valuetext="idle">
+   <defs>
+    <clipPath id="disk"><circle cx="200" cy="200" r="140"/></clipPath>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fd6b4"/></marker>
+    <marker id="arrowheadOwn" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a91a3"/></marker>
+   </defs>
+   <circle cx="200" cy="200" r="140" fill="#161922"/>
+   <g id="heat" clip-path="url(#disk)"></g>
+   <circle cx="200" cy="200" r="140" fill="none" stroke="#5a6070" stroke-width="2"/>
+   <circle cx="200" cy="200" r="70" fill="none" stroke="#5a6070" stroke-opacity=".5" stroke-dasharray="4 5"/>
+   <path d="M60 200H340M200 60V340" stroke="#5a6070" stroke-opacity=".55"/>
+   <path d="M352 200H420" stroke="#7fd6b4" stroke-width="3" marker-end="url(#arrowhead)"/>
+   <path d="M48 200H-20" stroke="#8a91a3" stroke-width="2" marker-end="url(#arrowheadOwn)"/>
+   <text x="350" y="180" fill="#7fd6b4" font-size="19">towards</text>
+   <text x="350" y="236" fill="#7fd6b4" font-size="19">opp. goal</text>
+   <text x="50" y="180" fill="#8a91a3" font-size="19" text-anchor="end">back to</text>
+   <text x="50" y="236" fill="#8a91a3" font-size="19" text-anchor="end">own goal</text>
+   <text x="200" y="40" fill="#a3a9b8" font-size="19" text-anchor="middle">up = left post</text>
+   <text x="200" y="378" fill="#a3a9b8" font-size="19" text-anchor="middle">down = right post</text>
+   <path id="stickline" stroke="#eceef3" stroke-width="2" stroke-opacity=".7"/>
+   <circle id="stickpoint" cx="200" cy="200" r="13" fill="#eceef3" stroke="#12141a" stroke-width="3"/>
+  </svg>
+  </div>
+  <div class="readline"><span id="stickDir">idle</span><span id="stickAmt">deflection 0 %</span></div>
+  <div class="quick" aria-label="Quick stick positions">
+   <button data-p="0,0">Idle</button>
+   <button data-p="0.25,0">Forward 25 %</button>
+   <button data-p="0.5,0">Forward 50 %</button>
+   <button data-p="1,0">Forward 100 %</button>
+   <button data-p="-1,0">Back</button>
+   <button data-p="0,1">Sideways (up)</button>
+   <button data-p="0.7071,0.7071">Diagonal fwd-up</button>
+  </div>
+  <p class="muted" style="margin-top:12px"><small id="heatNote">Shading: lighter = higher target, darker = lower target for the selected Shot Type.</small></p>
+ </section>
+
+ <section id="goalsCol">
+  <div id="goals" class="goals"></div>
+ </section>
+</div>
+
+<section class="explain">
+ <div class="card">
+  <h2>Basic</h2>
+  <p class="muted"><small>Advanced aiming, height flipped.</small></p>
+  <ul>
+   <li>Towards the opponent's goal → <b>low</b>, driven shot</li>
+   <li>Back towards your own goal → <b>high</b></li>
+   <li>Sideways → corner, as in Advanced</li>
+   <li>Idle → centre, medium height</li>
+  </ul>
+ </div>
+ <div class="card">
+  <h2>Advanced</h2>
+  <p class="muted"><small>Unchanged, original behaviour.</small></p>
+  <ul>
+   <li>Towards the opponent's goal → <b>lifts</b> the ball</li>
+   <li>Back towards your own goal → keeps it <b>low</b></li>
+   <li>Sideways → corner</li>
+   <li>Idle → centre, medium height</li>
+  </ul>
+ </div>
+ <div class="card">
+  <h2>Manual</h2>
+  <p class="muted"><small>Side as in Advanced, height from the mod's Manual profile.</small></p>
+  <ul>
+   <li>Idle → <b>high</b>, centre</li>
+   <li>Towards the goal: 25 % ≈ high, 50 % ≈ half height, 100 % = low drive</li>
+   <li>Sideways → that corner, stays high (fully = top corner)</li>
+   <li>Diagonal forward-sideways → corner and lower</li>
+   <li>Back towards your own goal → high, centre</li>
+  </ul>
+ </div>
+</section>
+
+<p class="note">These are <b>aim targets</b>, not a ball-flight simulation. The real shot still depends on shot power, player stats, body position, pressure and animation. Power comes from the power gauge as usual.</p>
+
+<footer>Shot Control Mod for SP Football Life 2027 v1.2 · Sider Lua module · MIT License · by michaelm-afk. This page runs entirely in your browser: no controller access, no storage, no network requests.</footer>
+</main>
+
+<script>
+'use strict';
+// Native Advanced aiming table (720 samples, 0.5 degree steps): [forward axis u, lateral].
+// Angle 0 = stick towards the opponent's goal, +90 = stick up on screen.
+const LUT=[[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0.0125],[1,0.025],[1,0.0375],[1,0.05],[1,0.0625],[1,0.075],[1,0.0875],[1,0.1],[1,0.1125],[1,0.125],[1,0.1375],[1,0.15],[1,0.1625],[1,0.175],[1,0.1875],[1,0.2],[1,0.2125],[1,0.225],[1,0.2375],[1,0.25],[1,0.2625],[1,0.275],[1,0.2875],[1,0.3],[1,0.3125],[1,0.325],[1,0.3375],[1,0.35],[1,0.3625],[1,0.375],[1,0.3875],[1,0.4],[1,0.4125],[1,0.425],[1,0.4375],[1,0.45],[1,0.4625],[1,0.475],[1,0.4875],[1,0.5],[1,0.5125],[1,0.525],[1,0.5375],[1,0.55],[1,0.5625],[1,0.575],[1,0.5875],[1,0.6],[1,0.6125],[1,0.625],[1,0.6375],[1,0.65],[1,0.6625],[1,0.675],[1,0.6875],[1,0.7],[1,0.7125],[1,0.725],[1,0.7375],[1,0.75],[1,0.7625],[1,0.775],[1,0.7875],[1,0.8],[1,0.8125],[1,0.825],[1,0.8375],[1,0.85],[1,0.8625],[1,0.875],[1,0.8875],[1,0.9],[1,0.9125],[1,0.925],[1,0.9375],[1,0.95],[1,0.9625],[1,0.975],[1,0.9875],[1,1],[0.9875,1],[0.975,1],[0.9625,1],[0.95,1],[0.9375,1],[0.925,1],[0.9125,1],[0.9,1],[0.8875,1],[0.875,1],[0.8625,1],[0.85,1],[0.8375,1],[0.825,1],[0.8125,1],[0.8,1],[0.7875,1],[0.775,1],[0.7625,1],[0.75,1],[0.7375,1],[0.725,1],[0.7125,1],[0.7,1],[0.6875,1],[0.675,1],[0.6625,1],[0.65,1],[0.6375,1],[0.625,1],[0.6125,1],[0.6,1],[0.5875,1],[0.575,1],[0.5625,1],[0.55,1],[0.5375,1],[0.525,1],[0.5125,1],[0.5,1],[0.4875,1],[0.475,1],[0.4625,1],[0.45,1],[0.4375,1],[0.425,1],[0.4125,1],[0.4,1],[0.3875,1],[0.375,1],[0.3625,1],[0.35,1],[0.3375,1],[0.325,1],[0.3125,1],[0.3,1],[0.2875,1],[0.275,1],[0.2625,1],[0.25,1],[0.2375,1],[0.225,1],[0.2125,1],[0.2,1],[0.1875,1],[0.175,1],[0.1625,1],[0.15,1],[0.1375,1],[0.125,1],[0.1125,1],[0.1,1],[0.0875,1],[0.075,1],[0.0625,1],[0.05,1],[0.0375,1],[0.025,1],[0.0125,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[0,1],[-0.0125,1],[-0.025,1],[-0.0375,1],[-0.05,1],[-0.0625,1],[-0.075,1],[-0.0875,1],[-0.1,1],[-0.1125,1],[-0.125,1],[-0.1375,1],[-0.15,1],[-0.1625,1],[-0.175,1],[-0.1875,1],[-0.2,1],[-0.2125,1],[-0.225,1],[-0.2375,1],[-0.25,1],[-0.2625,1],[-0.275,1],[-0.2875,1],[-0.3,1],[-0.3125,1],[-0.325,1],[-0.3375,1],[-0.35,1],[-0.3625,1],[-0.375,1],[-0.3875,1],[-0.4,1],[-0.4125,1],[-0.425,1],[-0.4375,1],[-0.45,1],[-0.4625,1],[-0.475,1],[-0.4875,1],[-0.5,1],[-0.5125,1],[-0.525,1],[-0.5375,1],[-0.55,1],[-0.5625,1],[-0.575,1],[-0.5875,1],[-0.6,1],[-0.6125,1],[-0.625,1],[-0.6375,1],[-0.65,1],[-0.6625,1],[-0.675,1],[-0.6875,1],[-0.7,1],[-0.7125,1],[-0.725,1],[-0.7375,1],[-0.75,1],[-0.7625,1],[-0.775,1],[-0.7875,1],[-0.8,1],[-0.8125,1],[-0.825,1],[-0.8375,1],[-0.85,1],[-0.8625,1],[-0.875,1],[-0.8875,1],[-0.9,1],[-0.9125,1],[-0.925,1],[-0.9375,1],[-0.95,1],[-0.9625,1],[-0.975,1],[-0.9875,1],[-1,1],[-1,0.9875],[-1,0.975],[-1,0.9625],[-1,0.95],[-1,0.9375],[-1,0.925],[-1,0.9125],[-1,0.9],[-1,0.8875],[-1,0.875],[-1,0.8625],[-1,0.85],[-1,0.8375],[-1,0.825],[-1,0.8125],[-1,0.8],[-1,0.7875],[-1,0.775],[-1,0.7625],[-1,0.75],[-1,0.7375],[-1,0.725],[-1,0.7125],[-1,0.7],[-1,0.6875],[-1,0.675],[-1,0.6625],[-1,0.65],[-1,0.6375],[-1,0.625],[-1,0.6125],[-1,0.6],[-1,0.5875],[-1,0.575],[-1,0.5625],[-1,0.55],[-1,0.5375],[-1,0.525],[-1,0.5125],[-1,0.5],[-1,0.4875],[-1,0.475],[-1,0.4625],[-1,0.45],[-1,0.4375],[-1,0.425],[-1,0.4125],[-1,0.4],[-1,0.3875],[-1,0.375],[-1,0.3625],[-1,0.35],[-1,0.3375],[-1,0.325],[-1,0.3125],[-1,0.3],[-1,0.2875],[-1,0.275],[-1,0.2625],[-1,0.25],[-1,0.2375],[-1,0.225],[-1,0.2125],[-1,0.2],[-1,0.1875],[-1,0.175],[-1,0.1625],[-1,0.15],[-1,0.1375],[-1,0.125],[-1,0.1125],[-1,0.1],[-1,0.0875],[-1,0.075],[-1,0.0625],[-1,0.05],[-1,0.0375],[-1,0.025],[-1,0.0125],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,-0.0125],[-1,-0.025],[-1,-0.0375],[-1,-0.05],[-1,-0.0625],[-1,-0.075],[-1,-0.0875],[-1,-0.1],[-1,-0.1125],[-1,-0.125],[-1,-0.1375],[-1,-0.15],[-1,-0.1625],[-1,-0.175],[-1,-0.1875],[-1,-0.2],[-1,-0.2125],[-1,-0.225],[-1,-0.2375],[-1,-0.25],[-1,-0.2625],[-1,-0.275],[-1,-0.2875],[-1,-0.3],[-1,-0.3125],[-1,-0.325],[-1,-0.3375],[-1,-0.35],[-1,-0.3625],[-1,-0.375],[-1,-0.3875],[-1,-0.4],[-1,-0.4125],[-1,-0.425],[-1,-0.4375],[-1,-0.45],[-1,-0.4625],[-1,-0.475],[-1,-0.4875],[-1,-0.5],[-1,-0.5125],[-1,-0.525],[-1,-0.5375],[-1,-0.55],[-1,-0.5625],[-1,-0.575],[-1,-0.5875],[-1,-0.6],[-1,-0.6125],[-1,-0.625],[-1,-0.6375],[-1,-0.65],[-1,-0.6625],[-1,-0.675],[-1,-0.6875],[-1,-0.7],[-1,-0.7125],[-1,-0.725],[-1,-0.7375],[-1,-0.75],[-1,-0.7625],[-1,-0.775],[-1,-0.7875],[-1,-0.8],[-1,-0.8125],[-1,-0.825],[-1,-0.8375],[-1,-0.85],[-1,-0.8625],[-1,-0.875],[-1,-0.8875],[-1,-0.9],[-1,-0.9125],[-1,-0.925],[-1,-0.9375],[-1,-0.95],[-1,-0.9625],[-1,-0.975],[-1,-0.9875],[-1,-1],[-0.9875,-1],[-0.975,-1],[-0.9625,-1],[-0.95,-1],[-0.9375,-1],[-0.925,-1],[-0.9125,-1],[-0.9,-1],[-0.8875,-1],[-0.875,-1],[-0.8625,-1],[-0.85,-1],[-0.8375,-1],[-0.825,-1],[-0.8125,-1],[-0.8,-1],[-0.7875,-1],[-0.775,-1],[-0.7625,-1],[-0.75,-1],[-0.7375,-1],[-0.725,-1],[-0.7125,-1],[-0.7,-1],[-0.6875,-1],[-0.675,-1],[-0.6625,-1],[-0.65,-1],[-0.6375,-1],[-0.625,-1],[-0.6125,-1],[-0.6,-1],[-0.5875,-1],[-0.575,-1],[-0.5625,-1],[-0.55,-1],[-0.5375,-1],[-0.525,-1],[-0.5125,-1],[-0.5,-1],[-0.4875,-1],[-0.475,-1],[-0.4625,-1],[-0.45,-1],[-0.4375,-1],[-0.425,-1],[-0.4125,-1],[-0.4,-1],[-0.3875,-1],[-0.375,-1],[-0.3625,-1],[-0.35,-1],[-0.3375,-1],[-0.325,-1],[-0.3125,-1],[-0.3,-1],[-0.2875,-1],[-0.275,-1],[-0.2625,-1],[-0.25,-1],[-0.2375,-1],[-0.225,-1],[-0.2125,-1],[-0.2,-1],[-0.1875,-1],[-0.175,-1],[-0.1625,-1],[-0.15,-1],[-0.1375,-1],[-0.125,-1],[-0.1125,-1],[-0.1,-1],[-0.0875,-1],[-0.075,-1],[-0.0625,-1],[-0.05,-1],[-0.0375,-1],[-0.025,-1],[-0.0125,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0,-1],[0.0125,-1],[0.025,-1],[0.0375,-1],[0.05,-1],[0.0625,-1],[0.075,-1],[0.0875,-1],[0.1,-1],[0.1125,-1],[0.125,-1],[0.1375,-1],[0.15,-1],[0.1625,-1],[0.175,-1],[0.1875,-1],[0.2,-1],[0.2125,-1],[0.225,-1],[0.2375,-1],[0.25,-1],[0.2625,-1],[0.275,-1],[0.2875,-1],[0.3,-1],[0.3125,-1],[0.325,-1],[0.3375,-1],[0.35,-1],[0.3625,-1],[0.375,-1],[0.3875,-1],[0.4,-1],[0.4125,-1],[0.425,-1],[0.4375,-1],[0.45,-1],[0.4625,-1],[0.475,-1],[0.4875,-1],[0.5,-1],[0.5125,-1],[0.525,-1],[0.5375,-1],[0.55,-1],[0.5625,-1],[0.575,-1],[0.5875,-1],[0.6,-1],[0.6125,-1],[0.625,-1],[0.6375,-1],[0.65,-1],[0.6625,-1],[0.675,-1],[0.6875,-1],[0.7,-1],[0.7125,-1],[0.725,-1],[0.7375,-1],[0.75,-1],[0.7625,-1],[0.775,-1],[0.7875,-1],[0.8,-1],[0.8125,-1],[0.825,-1],[0.8375,-1],[0.85,-1],[0.8625,-1],[0.875,-1],[0.8875,-1],[0.9,-1],[0.9125,-1],[0.925,-1],[0.9375,-1],[0.95,-1],[0.9625,-1],[0.975,-1],[0.9875,-1],[1,-1],[1,-0.9875],[1,-0.975],[1,-0.9625],[1,-0.95],[1,-0.9375],[1,-0.925],[1,-0.9125],[1,-0.9],[1,-0.8875],[1,-0.875],[1,-0.8625],[1,-0.85],[1,-0.8375],[1,-0.825],[1,-0.8125],[1,-0.8],[1,-0.7875],[1,-0.775],[1,-0.7625],[1,-0.75],[1,-0.7375],[1,-0.725],[1,-0.7125],[1,-0.7],[1,-0.6875],[1,-0.675],[1,-0.6625],[1,-0.65],[1,-0.6375],[1,-0.625],[1,-0.6125],[1,-0.6],[1,-0.5875],[1,-0.575],[1,-0.5625],[1,-0.55],[1,-0.5375],[1,-0.525],[1,-0.5125],[1,-0.5],[1,-0.4875],[1,-0.475],[1,-0.4625],[1,-0.45],[1,-0.4375],[1,-0.425],[1,-0.4125],[1,-0.4],[1,-0.3875],[1,-0.375],[1,-0.3625],[1,-0.35],[1,-0.3375],[1,-0.325],[1,-0.3125],[1,-0.3],[1,-0.2875],[1,-0.275],[1,-0.2625],[1,-0.25],[1,-0.2375],[1,-0.225],[1,-0.2125],[1,-0.2],[1,-0.1875],[1,-0.175],[1,-0.1625],[1,-0.15],[1,-0.1375],[1,-0.125],[1,-0.1125],[1,-0.1],[1,-0.0875],[1,-0.075],[1,-0.0625],[1,-0.05],[1,-0.0375],[1,-0.025],[1,-0.0125],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0],[1,0]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=t=>t*t*(3-2*t);
+function nativeAxes(x,y){
+ const r=Math.min(1,Math.hypot(x,y));if(!r)return {u:0,lateral:0};
+ let a=Math.atan2(y,x)*180/Math.PI;if(a<0)a+=360;
+ const at=a*LUT.length/360,i=Math.floor(at),f=at-i;
+ const p=LUT[i%LUT.length],q=LUT[(i+1)%LUT.length];
+ return {u:clamp(r*(p[0]+(q[0]-p[0])*f),-1,1),lateral:clamp(r*(p[1]+(q[1]-p[1])*f),-1,1)};
+}
+// height 0 = ground, 1 = top of the goal; lateral -1..1 (+ = post on the upper screen side)
+const MODELS={
+ advanced:(x,y)=>{const a=nativeAxes(x,y);return {height:(a.u+1)/2,lateral:a.lateral};},
+ basic:(x,y)=>{const a=nativeAxes(x,y);return {height:(1-a.u)/2,lateral:a.lateral};},
+ manual:(x,y)=>{const a=nativeAxes(x,y);return {height:1-smooth(clamp(a.u,0,1)),lateral:a.lateral};}
+};
+const INFO={
+ basic:['Basic','Advanced aiming, height flipped'],
+ advanced:['Advanced','Original game, unchanged'],
+ manual:['Manual','Advanced side aim, height from the Manual profile']
+};
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;};
+let stick={x:0,y:0},mode='manual';
+const cards={};
+
+// Goal drawing, seen from behind the shooter. Frame x 40..460, crossbar y 35, ground y 215.
+function goalSvg(){
+ const s=el('svg',{viewBox:'0 0 500 255',role:'img'});
+ const defs=el('defs',{});const pat=el('pattern',{id:'net'+Math.random().toString(36).slice(2),width:20,height:20,patternUnits:'userSpaceOnUse'});
+ pat.append(el('path',{d:'M20 0H0V20',fill:'none',stroke:'#6b7283','stroke-opacity':'.35'}));defs.append(pat);s.append(defs);
+ s.append(el('path',{d:'M10 218H490',stroke:'#4f7f5f','stroke-width':3}));
+ s.append(el('rect',{x:40,y:35,width:420,height:180,fill:`url(#${pat.id})`}));
+ s.append(el('path',{d:'M40 125H460M250 35V215',stroke:'#6b7283','stroke-opacity':'.45','stroke-dasharray':'5 6'}));
+ s.append(el('path',{d:'M40 217V35H460V217',fill:'none',stroke:'#f2f3f6','stroke-width':7,'stroke-linejoin':'round'}));
+ const ring=el('circle',{r:22,fill:'none',stroke:'#7fd6b4','stroke-opacity':'.35','stroke-width':2});
+ const dot=el('circle',{r:11,fill:'#7fd6b4',stroke:'#0f1520','stroke-width':3});
+ s.append(ring,dot);
+ const t1=el('text',{x:40,y:246,fill:'#a3a9b8','font-size':14});t1.textContent='left post';
+ const t2=el('text',{x:460,y:246,fill:'#a3a9b8','font-size':14,'text-anchor':'end'});t2.textContent='right post';
+ const t3=el('text',{x:250,y:246,fill:'#6f7687','font-size':13,'text-anchor':'middle'});t3.textContent='view from the shooter';
+ s.append(t1,t2,t3);
+ return {svg:s,dot,ring};
+}
+function buildGoals(){
+ for(const m of ['basic','advanced','manual']){
+  const c=document.createElement('div');c.className='goalcard';
+  const h=document.createElement('h3');h.textContent=INFO[m][0];
+  const sub=document.createElement('p');sub.className='sub';sub.textContent=INFO[m][1];
+  const g=goalSvg();g.svg.setAttribute('aria-label',INFO[m][0]+' aim target in the goal');
+  const vals=document.createElement('div');vals.className='vals';
+  const hv=document.createElement('span'),lv=document.createElement('span');vals.append(hv,lv);
+  c.append(h,sub,g.svg,vals);$('goals').append(c);
+  cards[m]={card:c,dot:g.dot,ring:g.ring,hv,lv};
+ }
+}
+const heightWord=h=>h>=.8?'high':h>=.6?'upper half':h>=.4?'half height':h>=.2?'lower half':'low';
+function sideText(l){const a=Math.abs(l);if(a<.02)return 'centre';return Math.round(a*100)+' % to the '+(l>0?'left':'right')+(a>.98?' (corner)':'');}
+
+function render(){
+ const px=200+140*stick.x,py=200-140*stick.y;
+ $('stickpoint').setAttribute('cx',px);$('stickpoint').setAttribute('cy',py);
+ $('stickline').setAttribute('d',`M200 200L${px} ${py}`);
+ const r=Math.min(1,Math.hypot(stick.x,stick.y));
+ let dir='idle';
+ if(r>=.02){const a=Math.atan2(stick.y,stick.x)*180/Math.PI,ab=Math.abs(a);
+  const fwd=ab<22.5?'towards opp. goal':ab>157.5?'back to own goal':'';
+  const side=ab>=22.5&&ab<=157.5?(a>0?'up':'down'):'';
+  const diag=ab>=22.5&&ab<67.5?'forward-':ab>112.5&&ab<=157.5?'back-':'';
+  dir=fwd||(diag+side);}
+ $('stickDir').textContent=dir;$('stickAmt').textContent='deflection '+Math.round(r*100)+' %';
+ $('stick').setAttribute('aria-valuetext',dir+', deflection '+Math.round(r*100)+' percent');
+ for(const m in cards){
+  const t=MODELS[m](stick.x,stick.y),c=cards[m];
+  // positive lateral = post on the upper screen side = left post from the shooter's view
+  const gx=250-210*t.lateral,gy=215-180*t.height;
+  c.dot.setAttribute('cx',gx);c.dot.setAttribute('cy',gy);c.ring.setAttribute('cx',gx);c.ring.setAttribute('cy',gy);
+  c.hv.textContent='Height '+Math.round(t.height*100)+' % · '+heightWord(t.height);
+  c.lv.textContent=sideText(t.lateral);
+ }
+}
+function heat(){
+ const g=$('heat');g.replaceChildren();
+ if(mode==='all'){$('heatNote').textContent='Shading is shown when a single Shot Type is selected.';return;}
+ $('heatNote').textContent='Shading: lighter = higher target, darker = lower target ('+INFO[mode][0]+').';
+ const f=MODELS[mode],N=20,step=140/N;
+ for(let iy=-N;iy<=N;iy++)for(let ix=-N;ix<=N;ix++){
+  const x=ix/N,y=iy/N;if(Math.hypot(x,y)>1.06)continue;
+  const h=f(x,y).height;
+  g.append(el('rect',{x:(200+140*x-step/2-.3).toFixed(2),y:(200-140*y-step/2-.3).toFixed(2),width:(step+.6).toFixed(2),height:(step+.6).toFixed(2),fill:`hsl(212 30% ${12+34*h}%)`}));
+ }
+}
+function setMode(m){
+ mode=m;
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+ $('goals').classList.toggle('all',m==='all');
+ for(const k in cards)cards[k].card.hidden=!(m==='all'||m===k);
+ heat();render();
+}
+function setStick(x,y){const r=Math.hypot(x,y);if(r>1){x/=r;y/=r;}stick={x,y};render();}
+
+buildGoals();
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p.split(',').map(Number);setStick(p[0],p[1]);}));
+(()=>{
+ const svg=$('stick');let drag=false;
+ const at=e=>{const r=svg.getBoundingClientRect();setStick(((e.clientX-r.left)*540/r.width-70-200)/140,(200-(e.clientY-r.top)*400/r.height)/140);};
+ svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);at(e);e.preventDefault();});
+ svg.addEventListener('pointermove',e=>{if(drag)at(e);});
+ const end=()=>{drag=false;};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('keydown',e=>{
+  const d=e.shiftKey?.25:.05,k=e.key;
+  if(k==='ArrowRight')setStick(stick.x+d,stick.y);else if(k==='ArrowLeft')setStick(stick.x-d,stick.y);
+  else if(k==='ArrowUp')setStick(stick.x,stick.y+d);else if(k==='ArrowDown')setStick(stick.x,stick.y-d);
+  else if(k==='Home'||k==='0')setStick(0,0);else return;
+  e.preventDefault();
+ });
+})();
+setMode('manual');
+</script>
+</body>
+</html>
